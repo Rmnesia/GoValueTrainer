@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>围棋官子训练库 · Go Value Trainer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">官</div>
+      <div>
+        <h1>围棋官子训练库</h1>
+        <p>局面录入 · 价值记录 · 范围筛选 · 不重复测试</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-action="switch-view" data-view="library">局面库</button>
+      <button class="tab" data-action="switch-view" data-view="test">测试训练</button>
+      <button class="tab" data-action="switch-view" data-view="data">数据与说明</button>
+    </nav>
+    <div class="topstat" id="topstat"></div>
+  </header>
+
+  <main>
+
+    <!-- ============ 局面库 / 编辑器 ============ -->
+    <section class="view" id="view-library">
+      <div class="library-grid">
+
+        <aside class="panel sidebar">
+          <div class="panel-head">
+            <h2>局面库</h2>
+            <span class="chip" id="list-count">0 / 0</span>
+          </div>
+
+          <div class="filters">
+            <div class="filter-title">筛选范围</div>
+            <div class="filter-grid">
+              <label class="full">关键词（名称 / 备注）
+                <input class="input" data-filter="keyword" placeholder="搜索局面">
+              </label>
+              <label>数子法 · 最少
+                <input class="input" type="number" step="0.5" min="0" data-filter="ziMin" placeholder="不限">
+              </label>
+              <label>数子法 · 最多
+                <input class="input" type="number" step="0.5" min="0" data-filter="ziMax" placeholder="不限">
+              </label>
+              <label>数目法 · 最少
+                <input class="input" type="number" step="0.5" min="0" data-filter="muMin" placeholder="不限">
+              </label>
+              <label>数目法 · 最多
+                <input class="input" type="number" step="0.5" min="0" data-filter="muMax" placeholder="不限">
+              </label>
+              <div class="full">
+                <div class="label-line">先手性质（都不选 = 不限）</div>
+                <div class="type-checks">
+                  <label><input type="checkbox" data-filter-type="both"> 双先</label>
+                  <label><input type="checkbox" data-filter-type="single"> 单先</label>
+                  <label><input type="checkbox" data-filter-type="gote"> 后手</label>
+                </div>
+              </div>
+              <label class="full">棋盘路数
+                <select class="input" data-filter="size">
+                  <option value="">全部</option>
+                  <option value="9">9 路</option>
+                  <option value="13">13 路</option>
+                  <option value="19">19 路</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn ghost reset-filter" data-action="reset-filters">重置筛选</button>
+          </div>
+
+          <div class="sidebar-actions">
+            <button class="btn primary block" data-action="start-test">开始测试 <span id="test-count"></span></button>
+            <button class="btn ghost block" data-action="new-position">＋ 新建局面</button>
+          </div>
+
+          <div class="list-scroll" id="position-list"></div>
+        </aside>
+
+        <section class="panel editor">
+          <div class="editor-head">
+            <input id="pos-name" class="input name-input" data-bind="name" placeholder="局面名称（例：一路扳粘 · 后手 2 目）">
+            <select id="pos-size" class="input select" data-bind="boardSize">
+              <option value="9">9 路</option>
+              <option value="13">13 路</option>
+              <option value="19">19 路</option>
+            </select>
+            <span class="dirty-dot" id="dirty-dot" title="有未保存的修改"></span>
+            <button class="btn primary" data-action="save-position">保存局面</button>
+            <button class="btn danger-ghost" data-action="delete-position">删除</button>
+          </div>
+
+          <div class="tools" id="tools">
+            <button class="tool" data-action="tool" data-tool="B"><i class="stone-ico black"></i> 黑子 <kbd>1</kbd></button>
+            <button class="tool" data-action="tool" data-tool="W"><i class="stone-ico white"></i> 白子 <kbd>2</kbd></button>
+            <button class="tool" data-action="tool" data-tool="mark"><i class="mark-ico"></i> 价值判断点 <kbd>3</kbd></button>
+            <button class="tool" data-action="tool" data-tool="erase">橡皮擦 <kbd>4</kbd></button>
+            <span class="tool-sep"></span>
+            <button class="btn small" data-action="undo">撤销</button>
+            <button class="btn small" data-action="clear-board">清空棋盘</button>
+            <label class="check"><input type="checkbox" data-setting="showCoords"> 显示坐标</label>
+          </div>
+
+          <div class="editor-body">
+            <div class="board-column">
+              <div class="board-shell">
+                <svg id="board" role="img" aria-label="官子局面编辑棋盘"></svg>
+              </div>
+              <div class="board-hint" id="board-hint"></div>
+              <textarea id="pos-note" class="input note-input" data-bind="note" rows="2" placeholder="局面备注（可选）：来源、要点、易错处……"></textarea>
+            </div>
+
+            <div class="answers">
+              <div class="panel-subhead">价值判断点 <span id="mark-count"></span></div>
+              <div id="answer-list" class="answer-scroll"></div>
+              <div class="unit-note">
+                两栏独立填写，可只填其一。按出入计算法，常见换算约为 <b>1 子 ≈ 2 目</b>；具体口径以你使用的教材为准。
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ============ 测试训练 ============ -->
+    <section class="view hidden" id="view-test">
+      <div class="panel test-idle" id="test-idle">
+        <h2>还没有进行中的测试</h2>
+        <p class="idle-desc">在「局面库」设定筛选范围后开始，系统会从命中局面中随机洗牌生成题单，<b>同一轮内每个局面只出现一次</b>。进度会保存在本机，关闭页面后仍可继续。</p>
+        <div class="idle-count" id="idle-count"></div>
+        <div class="idle-actions">
+          <button class="btn primary" data-action="start-test">按当前筛选开始测试</button>
+          <button class="btn" data-action="switch-view" data-view="library">返回局面库调整筛选</button>
+        </div>
+      </div>
+
+      <div class="test-grid hidden" id="test-grid">
+        <aside class="panel test-left">
+          <div class="test-top">
+            <div class="progress-text" id="progress-text"></div>
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+            <div class="filter-summary" id="filter-summary"></div>
+          </div>
+          <div class="board-shell">
+            <svg id="test-board" role="img" aria-label="测试局面棋盘"></svg>
+          </div>
+          <div class="test-under">
+            <div class="test-name" id="test-name"></div>
+            <div class="test-note" id="test-note"></div>
+          </div>
+          <div class="test-nav">
+            <button class="btn small" data-action="restart-test">重新洗牌一轮</button>
+            <button class="btn small" data-action="start-test">按当前筛选重新生成</button>
+            <button class="btn small" data-action="switch-view" data-view="library">返回局面库</button>
+          </div>
+        </aside>
+
+        <section class="panel test-right">
+          <h2>判断练习</h2>
+          <p class="panel-desc">先自行判断每个标记点的价值（子 / 目）与先手性质，再揭晓答案。</p>
+          <div id="test-marks"></div>
+          <button class="btn primary block" id="reveal-btn" data-action="reveal">查看答案</button>
+          <button class="btn primary block hidden" id="next-btn" data-action="next-question">下一题 →</button>
+          <div class="kbd-tip">快捷键：空格 / 回车 = 查看答案、下一题</div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ 数据与说明 ============ -->
+    <section class="view hidden" id="view-data">
+      <div class="data-grid">
+        <section class="panel wide">
+          <h2>data.json 文件同步</h2>
+          <p class="panel-desc">与 train.html 同目录的 <b>data.json</b> 是题库主文件。用静态服务器打开时会自动读取；点编辑器里的「保存局面」会直接导出 / 写回这个文件。浏览器另有 localStorage 副本，用于筛选偏好、测试进度和离线使用。</p>
+          <div class="sync-status" id="sync-status"></div>
+          <div class="btn-row">
+            <button class="btn primary" data-action="connect-data-file">连接 data.json（一次授权后自动读写）</button>
+            <button class="btn" data-action="export-data-file">立即导出 data.json</button>
+            <button class="btn" data-action="reload-data-file">重新从 data.json 导入</button>
+          </div>
+          <p class="panel-desc">直接双击打开（file://）时浏览器禁止读取同目录文件，点一次「连接 data.json」选择文件即可；之后启动会自动读取，保存会静默写回。浏览器不支持文件连接时，导出会下载 data.json，把它放回本目录即可。</p>
+        </section>
+
+        <section class="panel">
+          <h2>备份与导入</h2>
+          <p class="panel-desc">数据同时保存在当前浏览器的 localStorage 中，不上传任何服务器。清理浏览器数据会丢失本地副本，建议定期导出备份；主文件请以 data.json 为准。</p>
+          <div class="btn-row">
+            <button class="btn primary" data-action="export">导出 JSON 备份</button>
+            <label class="btn" for="import-file">选择 JSON 文件</label>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </div>
+          <div class="btn-row">
+            <button class="btn" data-action="import-merge">合并导入</button>
+            <button class="btn danger-ghost" data-action="import-replace">覆盖导入</button>
+          </div>
+          <div class="import-status" id="import-status">尚未选择文件。</div>
+          <hr>
+          <div class="btn-row">
+            <button class="btn small" data-action="load-demo">重新载入演示局面</button>
+            <button class="btn small" data-action="clear-demo">删除演示局面</button>
+            <button class="btn small danger-ghost" data-action="clear-all">清空全部数据</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>题库统计</h2>
+          <p class="panel-desc">按局面与判断点两个维度统计。</p>
+          <div id="stats"></div>
+        </section>
+
+        <section class="panel wide doc">
+          <h2>使用说明与术语</h2>
+          <h3>录入一个官子局面</h3>
+          <ol>
+            <li>点「＋ 新建局面」，选择 9 / 13 / 19 路，用<b>黑子 / 白子</b>工具在交叉点上摆出局部局面（再点一次同色子可取消）。</li>
+            <li>切到<b>价值判断点</b>工具，点击需要判断价值的空点，会生成 A / B / C 标记；再点一次可删除该点。</li>
+            <li>在右侧为每个点填写<b>数子法（子）</b>、<b>数目法（目）</b>、<b>双先 / 单先 / 后手</b>，可加备注。</li>
+            <li>填局面名称与备注，点「保存局面」：写入本机题库并直接导出 / 写回同目录 data.json。工具栏支持撤销、清空棋盘、显示坐标；快捷键 1–4 切换工具，Ctrl+Z 撤销。</li>
+          </ol>
+          <h3>筛选与测试</h3>
+          <ol>
+            <li>左侧可按<b>价值范围</b>（子 / 目各自的最小最大值）、<b>先手性质</b>、<b>棋盘路数</b>、<b>关键词</b>组合筛选；只要局面中有一个判断点落在范围内即命中。</li>
+            <li>点「开始测试」，命中局面随机洗牌成固定题单；逐题作答，一轮内<b>不会重复出题</b>，进度持久化，刷新后可继续。</li>
+            <li>先看棋盘自行判断，点「查看答案」揭晓每个点的价值与先手性质，再点「下一题」；全部做完后可重新洗牌再练一轮。</li>
+          </ol>
+          <h3>术语口径（可按自己的教材调整）</h3>
+          <ul>
+            <li><b>数子法（子）</b>：中国规则以「子」计的官子出入价值；<b>数目法（目）</b>：日本规则以「目」计的出入价值。两者口径不同，本工具不做强制换算，均按手填值显示。</li>
+            <li><b>双先</b>（双方先手）：无论哪方先走都迫使对方应答，通常优先级最高。</li>
+            <li><b>单先</b>（单方先手）：一方走是先手，另一方走则是后手；后者常称「逆官子」。</li>
+            <li><b>后手</b>（双方后手）：双方走完都不必应答，按出入计算法计算价值。</li>
+          </ul>
+          <p class="panel-desc">同目录存在 data.json 时会自动导入并以它为准；只有题库为空且没有 data.json 时，才会生成 3 个「演示」局面用于体验流程，其价值为占位示例，请按自己的教材核对后修改，或在上方一键删除。</p>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
