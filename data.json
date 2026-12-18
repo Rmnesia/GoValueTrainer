@@ -1,7 +1,7 @@
 {
   "app": "GoValueTrainer",
   "version": 1,
-  "exportedAt": "2026-12-18T02:44:58.962Z",
+  "exportedAt": "2026-12-18T04:03:54.817Z",
   "positions": [
     {
       "id": "pmxlwu249xh419",
@@ -507,13 +507,13 @@
           "zi": 4,
           "mu": 7,
           "type": "single",
-          "note": ""
+          "note": "黒棋B白棋只能虎"
         }
       ],
       "note": "",
       "demo": false,
       "createdAt": 1797228065188,
-      "updatedAt": 1797228065188
+      "updatedAt": 1797566634806
     },
     {
       "id": "pmxmvv2nfm7isd",
@@ -708,13 +708,13 @@
           "zi": 3,
           "mu": 5,
           "type": "single",
-          "note": "黒棋可以弃子把A变成后手5.5子，9目"
+          "note": "白棋走后黒棋既可以A9打劫也可以弃子把A变成后手5.5子，9目"
         }
       ],
       "note": "",
       "demo": false,
       "createdAt": 1797231655921,
-      "updatedAt": 1797231801401
+      "updatedAt": 1797565165591
     },
     {
       "id": "pmxmxge411dxp0",
@@ -827,7 +827,7 @@
           "x": 0,
           "y": 10,
           "zi": 2.5,
-          "mu": 3,
+          "mu": 4,
           "type": "single",
           "note": ""
         }
@@ -835,7 +835,7 @@
       "note": "",
       "demo": false,
       "createdAt": 1797232883264,
-      "updatedAt": 1797232932920
+      "updatedAt": 1797564642664
     },
     {
       "id": "pmxmyhx2wjoenu",
@@ -1433,7 +1433,7 @@
           "zi": 6,
           "mu": 11,
           "type": "single",
-          "note": ""
+          "note": "白棋A黒棋只能虎"
         },
         {
           "id": "pmxppqllekawy5",
@@ -1448,7 +1448,7 @@
       "note": "",
       "demo": false,
       "createdAt": 1797400350114,
-      "updatedAt": 1797400350114
+      "updatedAt": 1797566572086
     },
     {
       "id": "pmxppwxbvtdsh3",
